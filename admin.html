@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin · Tu estilo Cris</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #be185d;
+      --green: #059669;
+      --red: #dc2626;
+      --amber: #d97706;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 50px;
+    }
+
+    /* Pantalla de bloqueo PIN */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--surface);
+      padding: 28px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .login-card input {
+      padding: 12px;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    header {
+      background: #18181b;
+      color: #fff;
+      padding: 14px 16px;
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-inner a {
+      color: #fff;
+      text-decoration: none;
+      background: var(--accent);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+
+    .status-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    .status-bar.cloud { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .status-bar.local { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .kpi span { font-size: 12px; color: var(--muted); display: block; }
+    .kpi strong { font-size: 22px; display: block; margin-top: 4px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: none;
+    }
+    .panel.active { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 700; }
+    .field input, .field select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .photo-preview {
+      width: 120px;
+      height: 120px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      object-fit: cover;
+      background: #f9fafb;
+      display: none;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-dark { background: #18181b; color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-light { background: #e5e7eb; color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .prod-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .prod-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .prod-left img {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #eee;
+    }
+    .stock-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stock-badge {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .stock-badge.bajo { background: #fef3c7; color: #92400e; }
+    .stock-badge.cero { background: #fee2e2; color: #991b1b; }
+
+    .venta-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .venta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .estado-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .estado-Confirmada { background: #dbeafe; color: #1e40af; }
+    .estado-Completada { background: #dcfce7; color: #166534; }
+    .estado-Anulada { background: #fee2e2; color: #991b1b; }
+
+    .venta-items {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 8px 0;
+      padding-left: 16px;
+    }
+    .venta-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login por PIN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <h2>Panel de Administración</h2>
+      <p style="font-size:13px; color:var(--muted);">Tu estilo Cris · Ingresá el PIN</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter') verificarPin()" />
+      <button class="btn btn-primary" onclick="verificarPin()">Ingresar</button>
+      <a href="index.html" style="font-size:13px; color:var(--muted);">Volver a la tienda</a>
+    </div>
+  </div>
+
+  <!-- Contenido del Admin -->
+  <div id="adminApp" style="display:none;">
+    <header>
+      <div class="header-inner">
+        <div>
+          <strong>Panel Admin · Tu estilo Cris</strong>
+        </div>
+        <a href="index.html" target="_blank">Ver Tienda</a>
+      </div>
+    </header>
+
+    <div class="container">
+      <div id="statusBar" class="status-bar"></div>
+
+      <div class="kpis">
+        <div class="kpi"><span>Productos cargados</span><strong id="kpiProds">0</strong></div>
+        <div class="kpi"><span>Unidades en stock</span><strong id="kpiStock">0</strong></div>
+        <div class="kpi"><span>Stock bajo / Agotado</span><strong id="kpiBajo">0</strong></div>
+        <div class="kpi"><span>Ventas activas</span><strong id="kpiVentas">$ 0</strong></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="cambiarTab('tabStock', this)">Stock y Productos</button>
+        <button class="tab-btn" onclick="cambiarTab('tabNuevo', this)" id="btnTabForm">+ Cargar Prenda</button>
+        <button class="tab-btn" onclick="cambiarTab('tabVentas', this)">Ventas Realizadas</button>
+      </div>
+
+      <!-- TAB 1: LISTA DE STOCK -->
+      <section id="tabStock" class="panel active">
+        <input type="text" id="adminSearch" placeholder="Buscar producto..." oninput="renderListaAdmin()"
+          style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:14px;" />
+        <div id="listaProductos"></div>
+      </section>
+
+      <!-- TAB 2: CARGAR / EDITAR PRENDA -->
+      <section id="tabNuevo" class="panel">
+        <h3 id="formTitulo" style="margin-bottom:14px;">Cargar Nueva Prenda</h3>
+        <form id="prodForm" onsubmit="guardarPrenda(event)">
+          <input type="hidden" id="editId" />
+          <div class="form-grid">
+            <div class="field">
+              <label>Nombre de la prenda *</label>
+              <input type="text" id="fNombre" required placeholder="Ej: Remera Oversize Negra" />
+            </div>
+            <div class="field">
+              <label>Categoría *</label>
+              <input type="text" id="fCategoria" required placeholder="Ej: Remeras, Jeans, Buzos, Tops" />
+            </div>
+            <div class="field">
+              <label>Precio Mayorista ($) *</label>
+              <input type="number" id="fPrecioMay" required min="0" placeholder="Ej: 7500" />
+            </div>
+            <div class="field">
+              <label>Precio Sugerido Reventa ($)</label>
+              <input type="number" id="fPrecioSug" min="0" placeholder="Ej: 14000" />
+            </div>
+            <div class="field">
+              <label>Stock inicial (unidades) *</label>
+              <input type="number" id="fStock" required min="0" value="10" />
+            </div>
+            <div class="field">
+              <label>Talles / Colores / Detalle</label>
+              <input type="text" id="fDetalle" placeholder="Ej: Talles S al XL · Varios colores" />
+            </div>
+
+            <div class="field full">
+              <label>Foto desde celular o PC (se comprime automáticamente)</label>
+              <input type="file" id="fFotoFile" accept="image/*" onchange="procesarFoto(event)" />
+            </div>
+
+            <div class="field full">
+              <label>O pegar enlace (URL) de imagen</label>
+              <input type="url" id="fFotoUrl" placeholder="https://..." oninput="previewUrl()" />
+            </div>
+
+            <div class="field full" style="flex-direction:row; align-items:center; gap:12px;">
+              <img id="fotoPreview" class="photo-preview" alt="Vista previa" />
+              <button type="button" id="btnQuitarFoto" class="btn btn-light btn-sm" style="display:none;" onclick="quitarFoto()">Quitar foto</button>
+            </div>
+          </div>
+
+          <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="btnGuardarProd">Guardar Prenda</button>
+            <button type="button" class="btn btn-light" onclick="resetFormulario()">Cancelar / Limpiar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 3: VENTAS -->
+      <section id="tabVentas" class="panel">
+        <div id="listaVentas"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK + Config -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="config.js"></script>
+
+  <script>
+    let productos = [];
+    let ventas = [];
+    let imagenActual = "";
+
+    function verificarPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === String(TIENDA_CONFIG.pinAdmin)) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("adminApp").style.display = "block";
+        iniciarAdmin();
+      } else {
+        alert("PIN incorrecto");
+      }
+    }
+
+    function iniciarAdmin() {
+      const esCloud = StoreDB.init();
+      const sb = document.getElementById("statusBar");
+      if (esCloud) {
+        sb.className = "status-bar cloud";
+        sb.textContent = "Conectado a Firebase Realtime Database · Sincronización en tiempo real activa.";
+      } else {
+        sb.className = "status-bar local";
+        sb.textContent = "Modo Demo Local · Pegá tus datos de Firebase en config.js para sincronizar entre dispositivos.";
+      }
+
+      StoreDB.escucharProductos((lista) => {
+        productos = lista;
+        actualizarKPIs();
+        renderListaAdmin();
+      });
+
+      StoreDB.escucharVentas((lista) => {
+        ventas = lista;
+        actualizarKPIs();
+        renderVentas();
+      });
+    }
+
+    function cambiarTab(tabId, btn) {
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function actualizarKPIs() {
+      const totalStock = productos.reduce((acc, p) => acc + Number(p.stock || 0), 0);
+      const bajo = productos.filter((p) => Number(p.stock || 0) <= 5).length;
+      const totalVentas = ventas
+        .filter((v) => v.estado !== "Anulada")
+        .reduce((acc, v) => acc + Number(v.total || 0), 0);
+
+      document.getElementById("kpiProds").textContent = productos.length;
+      document.getElementById("kpiStock").textContent = totalStock;
+      document.getElementById("kpiBajo").textContent = bajo;
+      document.getElementById("kpiVentas").textContent = formatearPrecio(totalVentas);
+    }
+
+    function renderListaAdmin() {
+      const cont = document.getElementById("listaProductos");
+      const q = document.getElementById("adminSearch").value.trim().toLowerCase();
+
+      const filtrados = productos.filter((p) =>
+        `${p.nombre} ${p.categoria} ${p.detalle}`.toLowerCase().includes(q)
+      );
+
+      if (!filtrados.length) {
+        cont.innerHTML = `<p style="color:var(--muted); text-align:center; padding:24px;">No hay productos cargados.</p>`;
+        return;
+      }
+
+      cont.innerHTML = filtrados
+        .map((p) => {
+          const badgeClass = p.stock <= 0 ? "cero" : p.stock <= 5 ? "bajo" : "";
+          const img = p.imagen || "https://via.placeholder.com/120?text=Sin+Foto";
+          return `
+            <div class="prod-row">
+              <div class="prod-left">
+                <img src="${escapeHtml(img)}" alt="" />
+                <div>
+                  <strong>${escapeHtml(p.nombre)}</strong>
+                  <div style="font-size:12px; color:var(--muted);">
+                    ${escapeHtml(p.categoria)} · Mayorista: <b>${formatearPrecio(p.precioMayorista)}</b>
+                    ${p.precioSugerido ? ` · Sugerido: ${formatearPrecio(p.precioSugerido)}` : ""}
+                  </div>
+                  <div style="font-size:12px; color:var(--muted);">${escapeHtml(p.detalle || "")}</div>
+                </div>
+              </div>
+
+              <div class="stock-controls">
+                <button class="btn btn-light btn-sm" onclick="ajustarStock('${p.id}', ${p.stock - 1})">-1</button>
+                <span class="stock-badge ${badgeClass}">${p.stock}</span>
+                <button class="btn btn-light btn-sm" onclick="ajustarStock('${p.id}', ${p.stock + 1})">+1</button>
+                <button class="btn btn-dark btn-sm" onclick="cargarParaEditar('${p.id}')">Editar</button>
+                <button class="btn btn-red btn-sm" onclick="borrarPrenda('${p.id}')">Borrar</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function ajustarStock(id, nuevoStock) {
+      await StoreDB.actualizarStock(id, Math.max(0, nuevoStock));
+    }
+
+    async function borrarPrenda(id) {
+      if (!confirm("¿Seguro que querés eliminar esta prenda del catálogo?")) return;
+      await StoreDB.eliminarProducto(id);
+    }
+
+    function cargarParaEditar(id) {
+      const p = productos.find((item) => item.id === id);
+      if (!p) return;
+
+      document.getElementById("editId").value = p.id;
+      document.getElementById("fNombre").value = p.nombre || "";
+      document.getElementById("fCategoria").value = p.categoria || "";
+      document.getElementById("fPrecioMay").value = p.precioMayorista || 0;
+      document.getElementById("fPrecioSug").value = p.precioSugerido || 0;
+      document.getElementById("fStock").value = p.stock || 0;
+      document.getElementById("fDetalle").value = p.detalle || "";
+      document.getElementById("fFotoFile").value = "";
+
+      imagenActual = p.imagen || "";
+      document.getElementById("fFotoUrl").value = imagenActual.startsWith("http") ? imagenActual : "";
+      actualizarPreview(imagenActual);
+
+      document.getElementById("formTitulo").textContent = "Editando Prenda";
+      document.getElementById("btnGuardarProd").textContent = "Guardar Cambios";
+      cambiarTab("tabNuevo", document.getElementById("btnTabForm"));
+    }
+
+    function procesarFoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxAncho = 600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxAncho) {
+            h = Math.round((h * maxAncho) / w);
+            w = maxAncho;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          imagenActual = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("fFotoUrl").value = "";
+          actualizarPreview(imagenActual);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewUrl() {
+      const url = document.getElementById("fFotoUrl").value.trim();
+      imagenActual = url;
+      actualizarPreview(url);
+    }
+
+    function actualizarPreview(src) {
+      const img = document.getElementById("fotoPreview");
+      const btn = document.getElementById("btnQuitarFoto");
+      if (src) {
+        img.src = src;
+        img.style.display = "block";
+        btn.style.display = "inline-block";
+      } else {
+        img.style.display = "none";
+        btn.style.display = "none";
+      }
+    }
+
+    function quitarFoto() {
+      imagenActual = "";
+      document.getElementById("fFotoFile").value = "";
+      document.getElementById("fFotoUrl").value = "";
+      actualizarPreview("");
+    }
+
+    function resetFormulario() {
+      document.getElementById("prodForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitulo").textContent = "Cargar Nueva Prenda";
+      document.getElementById("btnGuardarProd").textContent = "Guardar Prenda";
+      quitarFoto();
+    }
+
+    async function guardarPrenda(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnGuardarProd");
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+
+      try {
+        const editId = document.getElementById("editId").value;
+        const existente = productos.find((p) => p.id === editId);
+
+        await StoreDB.guardarProducto({
+          id: editId || null,
+          nombre: document.getElementById("fNombre").value,
+          categoria: document.getElementById("fCategoria").value,
+          precioMayorista: document.getElementById("fPrecioMay").value,
+          precioSugerido: document.getElementById("fPrecioSug").value,
+          stock: document.getElementById("fStock").value,
+          detalle: document.getElementById("fDetalle").value,
+          imagen: imagenActual,
+          creadoEn: existente ? existente.creadoEn : Date.now()
+        });
+
+        resetFormulario();
+        cambiarTab("tabStock", document.querySelector(".tab-btn"));
+      } catch (err) {
+        alert("Error al guardar: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar Prenda";
+      }
+    }
+
+    function renderVentas() {
+      const cont = document.getElementById("listaVentas");
+      if (!ventas.length) {
+        cont.innerHTML = `<p style="color:var(--muted); text-align:center; padding:24px;">Todavía no hay ventas registradas.</p>`;
+        return;
+      }
+
+      cont.innerHTML = ventas
+        .map((v) => {
+          const itemsLi = (v.items || [])
+            .map((i) => `<li>${i.cantidad}x ${escapeHtml(i.nombre)} (${formatearPrecio(i.subtotal)})</li>`)
+            .join("");
+
+          return `
+            <div class="venta-card">
+              <div class="venta-top">
+                <div>
+                  <strong>${escapeHtml(v.codigo || "Pedido")} · ${escapeHtml(v.cliente)}</strong>
+                  <div style="font-size:12px; color:var(--muted);">${escapeHtml(v.fecha)} · ${escapeHtml(v.entrega)} ${v.direccion ? `(${escapeHtml(v.direccion)})` : ""}</div>
+                </div>
+                <span class="estado-pill estado-${escapeHtml(v.estado)}">${escapeHtml(v.estado)}</span>
+              </div>
+
+              <ul class="venta-items">${itemsLi}</ul>
+              <div><strong>Total: ${formatearPrecio(v.total)}</strong> (${v.totalPrendas} prendas)</div>
+              ${v.notas ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">Notas: ${escapeHtml(v.notas)}</div>` : ""}
+
+              <div class="venta-actions">
+                ${
+                  v.estado === "Confirmada"
+                    ? `<button class="btn btn-green btn-sm" onclick="marcarVenta('${v.id}', 'Completada')">Marcar Entregado / Pagado</button>`
+                    : ""
+                }
+                ${
+                  v.estado !== "Anulada"
+                    ? `<button class="btn btn-red btn-sm" onclick="marcarVenta('${v.id}', 'Anulada')">Anular y Devolver Stock</button>`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function marcarVenta(ventaId, estado) {
+      const venta = ventas.find((v) => v.id === ventaId);
+      if (!venta) return;
+
+      if (estado === "Anulada") {
+        if (!confirm(`¿Anular el pedido ${venta.codigo} y devolver las prendas al stock?`)) return;
+      }
+      await StoreDB.cambiarEstadoVenta(venta, estado);
+    }
+  </script>
+</body>
+</html>
