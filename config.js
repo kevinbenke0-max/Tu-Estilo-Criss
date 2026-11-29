@@ -4,21 +4,20 @@
 const TIENDA_CONFIG = {
   nombre: "Tu estilo Cris",
   subtitulo: "Indumentaria por Mayor",
-  whatsapp: "5493755223117", // Cambiar por el WhatsApp real (código de país + área + número, sin + ni espacios)
+  whatsapp: "5493755223117",
   minimoPrendas: 3,
   pinAdmin: "1234",
   direccionRetiro: "San Vicente, Misiones",
 
-  // Pegá acá tu configuración de Firebase Realtime Database
-  // (Consola de Firebase > Configuración del proyecto > Tus apps > Web)
+  // Configuración de Firebase Realtime Database
   firebase: {
-    apiKey: "TU_API_KEY",
-    authDomain: "TU_PROYECTO.firebaseapp.com",
-    databaseURL: "https://TU_PROYECTO-default-rtdb.firebaseio.com",
-    projectId: "TU_PROYECTO",
-    storageBucket: "TU_PROYECTO.appspot.com",
-    messagingSenderId: "TU_SENDER_ID",
-    appId: "TU_APP_ID"
+    apiKey: "AIzaSyAI55LPPceCHliCHtH8GSSfp8pKD0KJ3MU",
+    authDomain: "tu-estilo-criss.firebaseapp.com",
+    databaseURL: "https://tu-estilo-criss-default-rtdb.firebaseio.com",
+    projectId: "tu-estilo-criss",
+    storageBucket: "tu-estilo-criss.firebasestorage.app",
+    messagingSenderId: "228961254004",
+    appId: "1:228961254004:web:aab5ca83aed545505eef21"
   }
 };
 
@@ -271,12 +270,11 @@ const StoreDB = (() => {
         const refStock = db.ref(`productos/${item.id}/stock`);
         const res = await refStock.transaction((actual) => {
           const disp = Number(actual || 0);
-          if (disp < item.cantidad) return; // Aborta si no alcanza el stock
+          if (disp < item.cantidad) return;
           return disp - item.cantidad;
         });
 
         if (!res.committed) {
-          // Revertir los descuentos previos si un artículo falló
           for (const prev of descontados) {
             await db.ref(`productos/${prev.id}/stock`).transaction((c) => Number(c || 0) + prev.cantidad);
           }
@@ -315,7 +313,7 @@ const StoreDB = (() => {
     if (esFirebase) {
       if (nuevoEstado === "Anulada") {
         const res = await db.ref(`ventas/${venta.id}/estado`).transaction((actual) => {
-          if (actual === "Anulada") return; // Evita devolver stock dos veces
+          if (actual === "Anulada") return;
           return "Anulada";
         });
         if (res.committed) {
