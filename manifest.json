@@ -1,0 +1,15 @@
+{
+  "name": "Tu estilo Cris · Mayorista",
+  "short_name": "Tu estilo Cris",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f5f3",
+  "theme_color": "#be185d",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3081/3081559.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
