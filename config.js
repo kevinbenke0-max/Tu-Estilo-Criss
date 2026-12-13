@@ -20,10 +20,10 @@ const TIENDA_CONFIG = {
     appId: "1:228961254004:web:aab5ca83aed545505eef21"
   },
 
-  // Configuración de OneSignal (Notificaciones Push con app cerrada)
+  // Configuración de OneSignal (la REST Key queda segura en Google Apps Script)
   oneSignal: {
-    appId: "TU_ONESIGNAL_APP_ID",
-    restApiKey: "TU_ONESIGNAL_REST_API_KEY"
+    appId: "aeedf72b-cb94-4512-af92-3663c05d0b2d",
+    scriptUrl: "https://script.google.com/macros/s/AKfycbxI1tqnbMEKKUQoHRY8VZZ7IPNW4N8DWOl76zqHBbf4cT8QBR5aqtf2lHLL8PPNBmk/exec"
   }
 };
 
@@ -49,7 +49,7 @@ function obtenerImagenesProducto(prod) {
 }
 
 // =======================================================
-// NOTIFICACIONES PUSH (ONESIGNAL)
+// NOTIFICACIONES PUSH (VÍA GOOGLE APPS SCRIPT + ONESIGNAL)
 // =======================================================
 const PushNotify = {
   estaConfigurado() {
@@ -58,22 +58,16 @@ const PushNotify = {
   },
 
   async enviarAAdmin(titulo, mensaje, urlDestino) {
-    if (!this.estaConfigurado() || !TIENDA_CONFIG.oneSignal.restApiKey || TIENDA_CONFIG.oneSignal.restApiKey.includes("TU_ONESIGNAL")) {
-      return;
-    }
+    const urlScript = TIENDA_CONFIG.oneSignal && TIENDA_CONFIG.oneSignal.scriptUrl;
+    if (!urlScript || urlScript.includes("PEGAR_AQUI")) return;
     try {
-      await fetch("https://api.onesignal.com/notifications", {
+      await fetch(urlScript, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-          "Authorization": "Key " + TIENDA_CONFIG.oneSignal.restApiKey
-        },
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          app_id: TIENDA_CONFIG.oneSignal.appId,
-          include_aliases: { external_id: ["admin_cris"] },
-          target_channel: "push",
-          headings: { es: titulo, en: titulo },
-          contents: { es: mensaje, en: mensaje },
+          titulo,
+          mensaje,
           url: urlDestino || window.location.href
         })
       });
@@ -207,7 +201,7 @@ const StoreDB = (() => {
     const limpio = String(texto || "").trim();
     if (!limpio) return;
     await db.ref(`ventas/${ventaId}/mensajes`).push({
-      emisor, // "cliente" o "admin"
+      emisor,
       texto: limpio,
       hora: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }),
       creadoEn: Date.now()
